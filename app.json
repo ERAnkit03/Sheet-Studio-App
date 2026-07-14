@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Sheet Studio",
+    "slug": "sheet-studio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "backgroundColor": "#0F172A"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Sheet Studio saves your exported sheets as JPG images to your photo library.",
+        "NSPhotoLibraryUsageDescription": "Sheet Studio saves your exported sheets as JPG images to your photo library."
+      }
+    },
+    "android": {
+      "package": "com.sheetstudio.app",
+      "permissions": [
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6366F1"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Sheet Studio saves your exported sheets as JPG images to your photo library.",
+          "savePhotosPermission": "Sheet Studio saves your exported sheets as JPG images to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d04eb8e4-9c44-46ea-9be2-f22455e12001"
+      }
+    }
+  }
+}
