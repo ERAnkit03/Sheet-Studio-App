@@ -6,6 +6,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -238,6 +239,7 @@ export default function HomeScreen() {
   };
 
   const handleExport = async () => {
+    let previouslySelected = null;
     try {
       if (!captureRef_.current) {
         Alert.alert('Not ready', 'Give the sheet a moment to render, then try Export again.');
@@ -260,8 +262,15 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
         return;
       }
 
+      // Hide the selection outline / text cursor before capturing, so the
+      // exported image shows clean cell borders only — not the blue
+      // selection box or blinking cursor the user was just editing.
+      previouslySelected = selectedCell;
+      Keyboard.dismiss();
+      setSelectedCell(null);
+
       // Let any pending layout/keyboard changes settle before snapshotting the view.
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 250));
 
       const uri = await captureRef(captureRef_.current, {
         format: 'jpg',
@@ -288,6 +297,11 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
         'Export failed',
         `Something went wrong while saving the image.\n\n${err?.message || String(err)}`
       );
+    } finally {
+      // Restore whatever cell the user had selected before exporting.
+      if (previouslySelected) {
+        setSelectedCell(previouslySelected);
+      }
     }
   };
 
