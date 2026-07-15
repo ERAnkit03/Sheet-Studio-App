@@ -341,8 +341,6 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
     }
   };
 
-  const exportHeaderWidth = Math.max(40, Math.round(CELL_HEIGHT * zoom));
-
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView
@@ -421,28 +419,8 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
               <View style={styles.captureArea}>
                 <Text style={styles.captureTitle}>{sheetName}</Text>
                 <View style={styles.exportGrid}>
-                  <View style={styles.exportRow}>
-                    <Cell rawValue="" isHeader editable={false} width={exportHeaderWidth} height={CELL_HEIGHT} />
-                    {Array.from({ length: usedCols }).map((_, c) => (
-                      <Cell
-                        key={`h-${c}`}
-                        rawValue={colLetter(c)}
-                        isHeader
-                        editable={false}
-                        width={getColWidth(c)}
-                        height={CELL_HEIGHT}
-                      />
-                    ))}
-                  </View>
                   {Array.from({ length: usedRows }).map((_, r) => (
                     <View key={`er-${r}`} style={styles.exportRow}>
-                      <Cell
-                        rawValue={String(r + 1)}
-                        isRowLabel
-                        editable={false}
-                        width={exportHeaderWidth}
-                        height={getRowHeight(r)}
-                      />
                       {Array.from({ length: usedCols }).map((_, c) => {
                         const key = `${r}_${c}`;
                         const raw = cells[key] || '';
