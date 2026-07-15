@@ -1,88 +1,186 @@
 # 📊 Sheet Studio
 
-An Excel-style spreadsheet application built with **Expo + React Native** that allows users to create, edit, save, and export spreadsheets directly from their mobile devices.
+### Smart Spreadsheet Management on Mobile
+
+<div align="center">
+
+![Expo](https://img.shields.io/badge/Expo-SDK%2054-000020?style=for-the-badge\&logo=expo)
+![React Native](https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=for-the-badge\&logo=react)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-success?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+
+**A modern Excel-style spreadsheet application built with Expo and React Native.**
+
+Create, edit, format, save, and export spreadsheets directly from your mobile device with a smooth, offline-first experience.
+
+</div>
 
 ---
 
-## ✨ Features
+## ✨ Overview
 
-### 📑 Spreadsheet Functionality
-- Excel-like grid with:
-  - Lettered columns (**A, B, C...**)
-  - Numbered rows (**1, 2, 3...**)
-- Add or remove rows and columns dynamically
-- Scrollable spreadsheet interface
-- Multiple named sheets support
+Sheet Studio brings spreadsheet functionality to mobile devices with an intuitive touch-first interface inspired by Microsoft Excel and Google Sheets.
 
-### 🧮 Formula Support
+Whether you're managing expenses, taking quick notes, creating calculations, or organizing data, Sheet Studio provides a lightweight and elegant solution.
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="./assets/screenshots/home.png" width="250"/>
+  <img src="./assets/screenshots/editor.png" width="250"/>
+  <img src="./assets/screenshots/export.png" width="250"/>
+</p>
+
+> Replace these images with your actual screenshots.
+
+---
+
+# 🚀 Features
+
+## 📑 Spreadsheet Grid
+
+* Excel-inspired spreadsheet interface
+* Dynamic rows and columns
+* Letter-based columns (A, B, C…)
+* Numbered rows (1, 2, 3…)
+* Smooth scrolling experience
+* Multiple sheet support
+
+---
+
+## 🧮 Formula Engine
+
 Supports common spreadsheet formulas:
 
 ```excel
-=SUM(A1:A5)
+=SUM(A1:A10)
 =AVERAGE(B1:B10)
 =MIN(C1:C10)
 =MAX(D1:D10)
-=COUNT(A1:A10)
+=COUNT(D1:D20)
 ```
 
-Supports:
-- Cell references (`A1`, `B5`)
-- Cell ranges (`A1:A5`)
-- Automatic formula evaluation
+### Supported Features
 
-### 🎨 Cell Formatting
-- Bold text
-- Italic text
-- Text alignment
-- Background color
-- Text color
-- Zoom In / Zoom Out
-- Manual row and column resizing
-- Auto-fit row and column sizes
+✅ Cell References
 
-### 💾 Offline Storage
-- Save multiple spreadsheets locally
-- Load previously saved sheets
-- Delete sheets
-- Works completely offline using `AsyncStorage`
+```excel
+=A1
+=B5
+```
 
-### 🖼 Export as JPG
-Export spreadsheets directly to your device gallery.
+✅ Cell Ranges
 
-Uses:
-- `react-native-view-shot`
-- `expo-media-library`
+```excel
+=A1:A10
+```
 
-Images are automatically saved into a dedicated:
+✅ Nested Calculations
+
+```excel
+=SUM(A1:A5)+10
+```
+
+---
+
+## 🎨 Cell Formatting
+
+Professional spreadsheet editing tools:
+
+* Bold Text
+* Italic Text
+* Text Alignment
+* Text Color
+* Background Color
+* Zoom Controls
+* Auto-fit Columns
+* Auto-fit Rows
+* Manual Resize Handles
+
+---
+
+## 💾 Offline First
+
+All sheets are stored locally on the device using:
 
 ```text
-Sheet Studio
+AsyncStorage
 ```
 
-photo album.
+Features include:
+
+* Save unlimited sheets
+* Load saved sheets
+* Delete sheets
+* Works completely offline
+* Fast local performance
+
+---
+
+## 🖼 Export to JPG
+
+Export spreadsheets as high-quality images.
+
+### Export Flow
+
+```text
+Spreadsheet
+      ↓
+Capture View
+      ↓
+Generate JPG
+      ↓
+Save To Gallery
+```
+
+Images are automatically saved inside:
+
+```text
+Gallery
+└── Sheet Studio Album
+```
+
+---
+
+# 🏗 Architecture
+
+```text
+UI Layer
+    ↓
+Spreadsheet Engine
+    ↓
+Formula Processor
+    ↓
+Local Storage Layer
+    ↓
+Export Engine
+```
 
 ---
 
 # 📂 Project Structure
 
 ```text
-SheetStudio/
+SheetStudio
 │
 ├── App.js
 ├── app.json
 ├── babel.config.js
 ├── package.json
 │
-└── src/
-    ├── constants/
+└── src
+    │
+    ├── constants
     │   └── theme.js
     │
-    ├── utils/
-    │   ├── storage.js
+    ├── utils
     │   ├── formulas.js
+    │   ├── storage.js
     │   └── autofit.js
     │
-    ├── components/
+    ├── components
     │   ├── Cell.js
     │   ├── SpreadsheetGrid.js
     │   ├── Toolbar.js
@@ -91,46 +189,43 @@ SheetStudio/
     │   ├── SheetListModal.js
     │   └── NamePromptModal.js
     │
-    └── screens/
+    └── screens
         └── HomeScreen.js
 ```
 
 ---
 
-# 🚀 Getting Started
+# ⚙️ Tech Stack
 
-## Prerequisites
-
-Install the following:
-
-- Node.js (LTS Version)
-- Expo CLI
-- Expo Go App
-
-Official websites:
-
-- Node.js → https://nodejs.org
-- Expo → https://expo.dev
+| Technology             | Purpose                      |
+| ---------------------- | ---------------------------- |
+| React Native           | Mobile Application Framework |
+| Expo SDK 54            | Development Platform         |
+| AsyncStorage           | Local Database               |
+| React Native View Shot | Screen Capture               |
+| Expo Media Library     | Save Images                  |
+| JavaScript             | Application Logic            |
 
 ---
 
-## 1️⃣ Clone Repository
+# 📦 Installation
+
+## Clone Repository
 
 ```bash
 git clone https://github.com/yourusername/SheetStudio.git
-
 cd SheetStudio
 ```
 
 ---
 
-## 2️⃣ Install Dependencies
+## Install Dependencies
 
 ```bash
 npm install
 ```
 
-Install Expo-compatible package versions:
+Install Expo compatible packages:
 
 ```bash
 npx expo install --fix
@@ -138,13 +233,13 @@ npx expo install --fix
 
 ---
 
-## 3️⃣ Start Development Server
+## Start Development Server
 
 ```bash
 npx expo start
 ```
 
-If network issues occur:
+or
 
 ```bash
 npx expo start --tunnel
@@ -152,139 +247,7 @@ npx expo start --tunnel
 
 ---
 
-## 4️⃣ Run Application
-
-### Android
-
-- Install **Expo Go**
-- Scan QR Code
-
-or
-
-```bash
-Press A
-```
-
-to launch Android Emulator.
-
-### iOS
-
-- Scan QR using Camera app
-
-or
-
-```bash
-Press I
-```
-
-to launch iOS Simulator.
-
----
-
-# 📱 Usage Guide
-
-## Creating Data
-
-1. Tap any cell.
-2. Enter values or formulas.
-
-Example:
-
-```excel
-100
-200
-=SUM(A1:A2)
-```
-
----
-
-## Managing Rows & Columns
-
-Toolbar options:
-
-- Add Row
-- Remove Row
-- Add Column
-- Remove Column
-
----
-
-## Formatting Cells
-
-Available formatting:
-
-✅ Bold
-
-✅ Italic
-
-✅ Alignment
-
-✅ Text Color
-
-✅ Fill Color
-
----
-
-## Sheet Management
-
-### Save Sheet
-
-Store current spreadsheet with a custom name.
-
-### Load Sheet
-
-Open previously saved sheets.
-
-### Delete Sheet
-
-Remove sheets permanently from local storage.
-
-### New Sheet
-
-Create an empty spreadsheet.
-
----
-
-# 🖼 Export Spreadsheet
-
-Tap:
-
-```text
-Export JPG
-```
-
-The app will:
-
-1. Capture the spreadsheet.
-2. Convert it into an image.
-3. Save it to:
-
-```text
-Gallery → Sheet Studio Album
-```
-
----
-
-# 📦 Main Dependencies
-
-```json
-{
-  "expo": "^54.x",
-  "@react-native-async-storage/async-storage": "^2.x",
-  "expo-media-library": "^17.x",
-  "react-native-view-shot": "^4.x"
-}
-```
-
----
-
-# 🛠 Scripts
-
-### Start Development Server
-
-```bash
-npm start
-```
+# 📱 Running Application
 
 ### Android
 
@@ -292,101 +255,100 @@ npm start
 npm run android
 ```
 
+or scan QR code using:
+
+* Expo Go App
+
+---
+
 ### iOS
 
 ```bash
 npm run ios
 ```
 
-### Web
+or scan using:
+
+* Camera Application
+
+---
+
+# 🛠 Available Scripts
 
 ```bash
+npm start
+npm run android
+npm run ios
 npm run web
 ```
 
 ---
 
-# ⚠ Troubleshooting
+# 🧑‍💻 Usage Guide
 
-## Project incompatible with Expo Go
+## Creating Spreadsheet
 
-Run:
+1. Open application
+2. Tap any cell
+3. Enter values or formulas
 
-```bash
-npx expo install --fix
+Example:
+
+```excel
+A1 = 100
+A2 = 200
+A3 = =SUM(A1:A2)
 ```
 
-or install matching Expo Go version:
+Result:
 
-https://expo.dev/go
-
----
-
-## QR Code Not Connecting
-
-Try:
-
-```bash
-npx expo start --tunnel
+```excel
+300
 ```
 
-Make sure:
+---
 
-- Phone and PC are connected to same WiFi.
+## Managing Sheets
+
+### New Sheet
+
+Creates an empty spreadsheet.
+
+### Save Sheet
+
+Stores spreadsheet locally.
+
+### Load Sheet
+
+Loads previously saved spreadsheets.
+
+### Delete Sheet
+
+Removes selected sheet permanently.
 
 ---
 
-## Export Not Saving
+# 🎨 Theme & Customization
 
-Grant:
-
-```text
-Photos / Media Permission
-```
-
-when prompted.
-
----
-
-# 🔮 Future Enhancements
-
-### Planned Features
-
-- Cloud synchronization
-- CSV import/export
-- XLSX support
-- Charts and graphs
-- Undo / Redo
-- Formula autocomplete
-- Freeze rows and columns
-- Cell merging
-- Password-protected sheets
-- Real-time collaboration
-- Firebase / Supabase integration
-
----
-
-# 🎨 Customization
-
-Global colors and styling are located in:
+Global styling:
 
 ```text
 src/constants/theme.js
 ```
 
-Formula engine:
+Formula Engine:
 
 ```text
 src/utils/formulas.js
 ```
 
-Storage layer:
+Storage Layer:
 
 ```text
 src/utils/storage.js
 ```
 
-Auto sizing logic:
+Auto Fit Logic:
 
 ```text
 src/utils/autofit.js
@@ -394,26 +356,118 @@ src/utils/autofit.js
 
 ---
 
-# 📄 License
+# 🔒 Permissions
 
-MIT License
+The application requires:
 
-Copyright (c) 2026 Sheet Studio
+### Android
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to deal in the Software without restriction.
+```xml
+READ_MEDIA_IMAGES
+WRITE_EXTERNAL_STORAGE
+```
+
+### iOS
+
+```xml
+NSPhotoLibraryUsageDescription
+NSPhotoLibraryAddUsageDescription
+```
+
+These permissions are only used for exporting JPG files.
 
 ---
 
-# 👨‍💻 Author
+# ⚠ Troubleshooting
 
-**Sheet Studio**
+## Expo Version Mismatch
 
-Built using:
+```bash
+npx expo install --fix
+```
 
-- React Native
-- Expo SDK 54
-- AsyncStorage
-- ViewShot
-- Expo Media Library
+---
 
-Made with ❤️ for mobile spreadsheet productivity.
+## QR Code Not Working
+
+Run:
+
+```bash
+npx expo start --tunnel
+```
+
+Ensure:
+
+* Same WiFi Network
+* Firewall Disabled
+* Updated Expo Go
+
+---
+
+## Export Fails
+
+Allow:
+
+```text
+Photo Library Permission
+```
+
+inside device settings.
+
+---
+
+# 🚀 Future Roadmap
+
+### Planned Features
+
+* XLSX Import / Export
+* CSV Support
+* Formula Suggestions
+* Undo / Redo
+* Charts & Graphs
+* Cloud Synchronization
+* Google Drive Integration
+* Firebase Sync
+* Supabase Backend
+* Real-Time Collaboration
+* Sheet Sharing
+* Password Protection
+* Pivot Tables
+* Conditional Formatting
+* Freeze Rows & Columns
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+```bash
+Fork → Create Branch → Commit → Push → Pull Request
+```
+
+---
+
+# 📄 License
+
+Distributed under the MIT License.
+
+See:
+
+```text
+LICENSE
+```
+
+for more information.
+
+---
+
+<div align="center">
+
+## 📊 Sheet Studio
+
+**Create. Calculate. Organize. Anywhere.**
+
+Built with ❤️ using **Expo + React Native**
+
+</div>
