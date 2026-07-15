@@ -14,15 +14,16 @@ import ViewShot, { captureRef } from 'react-native-view-shot';
 import * as MediaLibrary from 'expo-media-library';
 
 import SpreadsheetGrid from '../components/SpreadsheetGrid';
+import Cell, { CELL_WIDTH, CELL_HEIGHT } from '../components/Cell';
 import Toolbar from '../components/Toolbar';
 import FormulaBar from '../components/FormulaBar';
 import ColorPickerModal from '../components/ColorPickerModal';
 import SheetListModal from '../components/SheetListModal';
 import NamePromptModal from '../components/NamePromptModal';
-import { CELL_WIDTH, CELL_HEIGHT } from '../components/Cell';
 import { COLORS, RADIUS, SHADOW, SPACING } from '../constants/theme';
 import { listSheets, saveSheet, loadSheet, deleteSheet } from '../utils/storage';
 import { computeAutoFitColWidths, computeAutoFitRowHeights } from '../utils/autofit';
+import { getDisplayValue } from '../utils/formulas';
 
 const DEFAULT_ROWS = 8;
 const DEFAULT_COLS = 5;
@@ -32,6 +33,36 @@ const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.15;
 const ALIGN_ORDER = ['left', 'center', 'right'];
+
+function colLetter(index) {
+  // 0 -> A, 1 -> B ... 25 -> Z, 26 -> AA ...
+  let n = index;
+  let letters = '';
+  do {
+    letters = String.fromCharCode((n % 26) + 65) + letters;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return letters;
+}
+
+// Finds the smallest row/col count that still covers every cell the user
+// actually typed something into, so export doesn't include a giant block
+// of unused empty rows/columns — but blank cells *inside* that used range
+// (e.g. a gap between two filled cells) are still included.
+function getUsedRange(cells, totalRows, totalCols) {
+  let maxRow = -1;
+  let maxCol = -1;
+  for (const key in cells) {
+    if (!cells[key]) continue;
+    const [r, c] = key.split('_').map(Number);
+    if (r > maxRow) maxRow = r;
+    if (c > maxCol) maxCol = c;
+  }
+  return {
+    usedRows: Math.min(totalRows, Math.max(1, maxRow + 1)),
+    usedCols: Math.min(totalCols, Math.max(1, maxCol + 1)),
+  };
+}
 
 export default function HomeScreen() {
   const [sheetName, setSheetName] = useState('Untitled Sheet');
@@ -51,7 +82,12 @@ export default function HomeScreen() {
   const [namePromptMode, setNamePromptMode] = useState('save'); // 'save' | 'new'
   const [colorPicker, setColorPicker] = useState({ visible: false, mode: 'fill' });
 
-  const captureRef_ = useRef(null);
+  const exportCaptureRef = useRef(null);
+
+  const { usedRows, usedCols } = useMemo(
+    () => getUsedRange(cells, rows, cols),
+    [cells, rows, cols]
+  );
 
   const selectedKey = selectedCell ? `${selectedCell.row}_${selectedCell.col}` : null;
   const activeStyle = selectedKey ? cellStyles[selectedKey] || {} : {};
@@ -241,7 +277,7 @@ export default function HomeScreen() {
   const handleExport = async () => {
     let previouslySelected = null;
     try {
-      if (!captureRef_.current) {
+      if (!exportCaptureRef.current) {
         Alert.alert('Not ready', 'Give the sheet a moment to render, then try Export again.');
         return;
       }
@@ -272,7 +308,7 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
       // Let any pending layout/keyboard changes settle before snapshotting the view.
       await new Promise((resolve) => setTimeout(resolve, 250));
 
-      const uri = await captureRef(captureRef_.current, {
+      const uri = await captureRef(exportCaptureRef.current, {
         format: 'jpg',
         quality: 0.95,
         result: 'tmpfile',
@@ -304,6 +340,8 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
       }
     }
   };
+
+  const exportHeaderWidth = Math.max(40, Math.round(CELL_HEIGHT * zoom));
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -353,11 +391,7 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
             onChangeText={onFormulaBarChange}
           />
 
-          <ViewShot
-            ref={captureRef_}
-            options={{ format: 'jpg', quality: 0.95 }}
-            style={styles.captureArea}
-          >
+          <View style={styles.captureArea}>
             <Text style={styles.captureTitle}>{sheetName}</Text>
             <SpreadsheetGrid
               rows={rows}
@@ -373,7 +407,63 @@ const { status, canAskAgain } = await MediaLibrary.requestPermissionsAsync(false
               onRowResize={handleRowResize}
               zoom={zoom}
             />
-          </ViewShot>
+          </View>
+
+          {/* Hidden, non-scrolling grid used only for JPG export. It renders
+              plain Views instead of a ScrollView, so nothing is clipped by a
+              viewport, and it's trimmed to usedRows/usedCols so the exported
+              image only covers the data you actually typed (blank cells
+              *inside* that range are still included). Positioned off-screen
+              rather than unmounted so react-native-view-shot can measure and
+              capture it. */}
+          <View style={styles.exportOnlyWrapper} pointerEvents="none">
+            <ViewShot ref={exportCaptureRef} options={{ format: 'jpg', quality: 0.95 }}>
+              <View style={styles.captureArea}>
+                <Text style={styles.captureTitle}>{sheetName}</Text>
+                <View style={styles.exportGrid}>
+                  <View style={styles.exportRow}>
+                    <Cell rawValue="" isHeader editable={false} width={exportHeaderWidth} height={CELL_HEIGHT} />
+                    {Array.from({ length: usedCols }).map((_, c) => (
+                      <Cell
+                        key={`h-${c}`}
+                        rawValue={colLetter(c)}
+                        isHeader
+                        editable={false}
+                        width={getColWidth(c)}
+                        height={CELL_HEIGHT}
+                      />
+                    ))}
+                  </View>
+                  {Array.from({ length: usedRows }).map((_, r) => (
+                    <View key={`er-${r}`} style={styles.exportRow}>
+                      <Cell
+                        rawValue={String(r + 1)}
+                        isRowLabel
+                        editable={false}
+                        width={exportHeaderWidth}
+                        height={getRowHeight(r)}
+                      />
+                      {Array.from({ length: usedCols }).map((_, c) => {
+                        const key = `${r}_${c}`;
+                        const raw = cells[key] || '';
+                        return (
+                          <Cell
+                            key={key}
+                            rawValue={raw}
+                            displayValue={getDisplayValue(raw, cells)}
+                            editable={false}
+                            cellStyle={cellStyles[key]}
+                            width={getColWidth(c)}
+                            height={getRowHeight(r)}
+                          />
+                        );
+                      })}
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </ViewShot>
+          </View>
 
           <Text style={styles.hint}>
             {rows} rows × {cols} cols · Zoom {Math.round(zoom * 100)}% · Columns/rows auto-size to
@@ -477,6 +567,19 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.text,
     marginBottom: 10,
+  },
+  exportOnlyWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: -100000, // off-screen so it never shows in the UI or overlaps other elements
+  },
+  exportGrid: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  exportRow: {
+    flexDirection: 'row',
   },
   hint: {
     marginTop: 12,
